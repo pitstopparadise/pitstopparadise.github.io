@@ -1,0 +1,250 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == 'pitstopparadise@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidReportType(t) {
+      return t in ['PATROLA', 'RADAR', 'KONTROLA', 'PRESRETAC', 'ZASTOJ'];
+    }
+
+    function isValidReportStatus(s) {
+      return s in ['ACTIVE', 'CLEARED'];
+    }
+
+    function isValidVoteType(v) {
+      return v in ['CONFIRM', 'CLEAR'];
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidReport(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 60 &&
+             isValidReportType(data.type) &&
+             data.zone is string && data.zone.size() >= 2 && data.zone.size() <= 100 &&
+             data.direction is string && data.direction.size() <= 40 &&
+             data.note is string && data.note.size() <= 200 &&
+             data.speedLimit is int && data.speedLimit >= 0 && data.speedLimit <= 150 &&
+             data.latitude is number && data.latitude >= 44.40 && data.latitude <= 44.90 &&
+             data.longitude is number && data.longitude >= 19.80 && data.longitude <= 20.60 &&
+             isValidReportStatus(data.status) &&
+             data.confirmCount is int && data.confirmCount >= 0 && data.confirmCount <= 100000 &&
+             data.clearedCount is int && data.clearedCount >= 0 && data.clearedCount <= 100000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVote(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidVoteType(data.voteType) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidDriverProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 120)) &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             (!('preferredZone' in data) || data.preferredZone == null || (data.preferredZone is string && data.preferredZone.size() <= 60)) &&
+             data.reportsSubmitted is int && data.reportsSubmitted >= 0 && data.reportsSubmitted <= 100000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- TRAFFIC REPORTS (SHARED REAL-TIME FEED FOR OBRENOVAC) ---
+    match /reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId);
+
+      // Client queries filter by createdAt >= now - 2h (live feed, 180m clock-skew buffer) or userId == auth.uid (my reports)
+      allow list: if isSignedIn() && (
+        resource.data.createdAt >= request.time - duration.value(180, 'm') ||
+        resource.data.userId == request.auth.uid
+      );
+
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'ACTIVE' &&
+                       incoming().confirmCount == 1 &&
+                       incoming().clearedCount == 0 &&
+                       incoming().keys().hasAll([
+                         'userId', 'reporterName', 'type', 'zone', 'direction', 'note',
+                         'speedLimit', 'latitude', 'longitude', 'status',
+                         'confirmCount', 'clearedCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'reporterName', 'type', 'zone', 'direction', 'note',
+                         'speedLimit', 'latitude', 'longitude', 'status',
+                         'confirmCount', 'clearedCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidReport(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       isValidReport(incoming()) &&
+                       existing().status == 'ACTIVE' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Report author or verified Admin edits details or marks cleared
+                         (
+                           (existing().userId == request.auth.uid || isAdmin()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'type', 'zone', 'direction', 'note', 'speedLimit', 'status', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Community driver atomically confirms ("Još je tu") with a new vote doc
+                         (
+                           !exists(/databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)) &&
+                           existsAfter(/databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)) &&
+                           getAfter(/databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)).data.voteType == 'CONFIRM' &&
+                           incoming().confirmCount == existing().confirmCount + 1 &&
+                           incoming().clearedCount == existing().clearedCount &&
+                           incoming().status == 'ACTIVE' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['confirmCount', 'updatedAt'])
+                         ) ||
+                         // Action 3: Community driver atomically flags cleared ("Nema više") with a new vote doc
+                         (
+                           !exists(/databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)) &&
+                           existsAfter(/databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)) &&
+                           getAfter(/databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)).data.voteType == 'CLEAR' &&
+                           incoming().clearedCount == existing().clearedCount + 1 &&
+                           incoming().confirmCount == existing().confirmCount &&
+                           (
+                             (incoming().clearedCount < 3 && incoming().status == 'ACTIVE') ||
+                             (incoming().clearedCount >= 3 && incoming().status == 'CLEARED')
+                           ) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['clearedCount', 'status', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       (existing().userId == request.auth.uid || isAdmin());
+
+      // Per-user vote documents (one immutable vote per driver per report)
+      match /votes/{voterId} {
+        allow get: if isSignedIn() && isValidId(reportId) && isValidId(voterId) && request.auth.uid == voterId;
+        allow list: if false;
+
+        allow create: if isSignedIn() &&
+                         isValidId(reportId) &&
+                         isValidId(voterId) &&
+                         request.auth.uid == voterId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'voteType', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'voteType', 'createdAt']) &&
+                         isValidVote(incoming()) &&
+                         exists(/databases/$(database)/documents/reports/$(reportId));
+
+        allow update, delete: if false;
+      }
+    }
+
+    // --- DRIVER PROFILES (STRICTLY OWNER-ISOLATED FOR PII PROTECTION) ---
+    match /users/{userId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'reportsSubmitted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'preferredZone', 'reportsSubmitted', 'createdAt', 'updatedAt']) &&
+                       isValidDriverProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidDriverProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'photoUrl', 'preferredZone', 'reportsSubmitted', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // --- EPHEMERAL 30-MIN TEXT-ONLY CHAT ---
+    function isValidChatMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 300 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    match /chat_messages/{messageId} {
+      // 60m server window allows clock-skew tolerance; client queries >= now - 30m and prunes > 30m
+      allow get, list: if isSignedIn() &&
+                          resource.data.createdAt >= request.time - duration.value(60, 'm');
+
+      allow create: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'senderName', 'text', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'senderName', 'text', 'createdAt']) &&
+                       isValidChatMessage(incoming());
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // --- LIVE ONLINE PRESENCE (NO PII, ONLY UID + LAST SEEN + OPTIONAL APPROX LAT/LON) ---
+    function isValidPresence(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidTimestamp(data.lastSeenAt) &&
+             (!('lat' in data) || (data.lat is number && data.lat >= 44.40 && data.lat <= 44.90)) &&
+             (!('lon' in data) || (data.lon is number && data.lon >= 19.80 && data.lon <= 20.60));
+    }
+
+    match /presence/{userId} {
+      // 15m server window allows clock-skew tolerance; client queries >= now - 5m and sends heartbeat every 2m
+      allow get, list: if isSignedIn() &&
+                          resource.data.lastSeenAt >= request.time - duration.value(15, 'm');
+
+      allow create, update: if isSignedIn() &&
+                               isValidId(userId) &&
+                               request.auth.uid == userId &&
+                               incoming().userId == request.auth.uid &&
+                               incoming().keys().hasAll(['userId', 'lastSeenAt']) &&
+                               incoming().keys().hasOnly(['userId', 'lastSeenAt', 'lat', 'lon']) &&
+                               isValidPresence(incoming());
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}

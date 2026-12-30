@@ -1,0 +1,6 @@
+{
+  "name": "Radar Obrenovac",
+  "description": "Aplikacija gde vozači u Obrenovcu prijavljuju i prate policijske patrole, radare i kontrole saobraćaja u realnom vremenu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

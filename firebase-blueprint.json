@@ -1,0 +1,223 @@
+{
+  "entities": {
+    "TrafficReport": {
+      "title": "TrafficReport",
+      "description": "Prijava policijske patrole, radara, kontrole saobraćaja, presretača ili zastoja u Obrenovcu.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID autora prijave (Firebase Auth)."
+        },
+        "reporterName": {
+          "type": "string",
+          "description": "Prikazno ime vozača koji je poslao prijavu."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["PATROLA", "RADAR", "KONTROLA", "PRESRETAC", "ZASTOJ"],
+          "description": "Tip prijave na putu."
+        },
+        "zone": {
+          "type": "string",
+          "description": "Ulica i broj, ugao ulica ili naselje u Obrenovcu (do 100 karaktera)."
+        },
+        "direction": {
+          "type": "string",
+          "description": "Smer kretanja ili pravac kontrole."
+        },
+        "note": {
+          "type": "string",
+          "description": "Kratak opcioni opis za ostale vozače."
+        },
+        "speedLimit": {
+          "type": "integer",
+          "description": "Ograničenje brzine u km/h (0 ako nije navedeno)."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Geografska širina u regionu Obrenovca (44.40..44.90)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Geografska dužina u regionu Obrenovca (19.80..20.60)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "CLEARED"],
+          "description": "Status prijave: ACTIVE ili CLEARED."
+        },
+        "confirmCount": {
+          "type": "integer",
+          "description": "Broj potvrda 'Još je tu'."
+        },
+        "clearedCount": {
+          "type": "integer",
+          "description": "Broj glasova 'Nema više'."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp kreiranja (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp poslednje izmene (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "reporterName",
+        "type",
+        "zone",
+        "direction",
+        "note",
+        "speedLimit",
+        "latitude",
+        "longitude",
+        "status",
+        "confirmCount",
+        "clearedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportVote": {
+      "title": "ReportVote",
+      "description": "Jedinstveni glas vozača za potvrdu ili uklanjanje aktivne prijave.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID vozača koji je glasao."
+        },
+        "voteType": {
+          "type": "string",
+          "enum": ["CONFIRM", "CLEAR"],
+          "description": "CONFIRM ('Još je tu') ili CLEAR ('Nema više')."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp glasanja (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "voteType", "createdAt"]
+    },
+    "DriverProfile": {
+      "title": "DriverProfile",
+      "description": "Privatni profil prijavljenog vozača.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID vozača."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Ime vozača."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email adresa vozača (PII, dostupna samo vlasniku)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL profilne slike vozača."
+        },
+        "preferredZone": {
+          "type": "string",
+          "description": "Podrazumevana zona u Obrenovcu."
+        },
+        "reportsSubmitted": {
+          "type": "integer",
+          "description": "Ukupan broj poslatih prijava."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp kreiranja profila."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp poslednje izmene."
+        }
+      },
+      "required": ["userId", "displayName", "reportsSubmitted", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Tekstualna poruka u Obrenovac chat sobi koja ističe posle 30 minuta (bez slika i priloga).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pošiljaoca poruke."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Prikazno ime vozača."
+        },
+        "text": {
+          "type": "string",
+          "description": "Tekst poruke (1..300 karaktera)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp slanja poruke (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "senderName", "text", "createdAt"]
+    },
+    "UserPresence": {
+      "title": "UserPresence",
+      "description": "Anonimni heartbeat zapis za brojanje i diskretni prikaz aktivnih vozača na mapi (bez PII, zaokružene koordinate).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID aktivnog vozača."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp poslednje aktivnosti (FieldValue.serverTimestamp())."
+        },
+        "lat": {
+          "type": "number",
+          "description": "Opciono: zaokružena geografska širina u regionu Obrenovca (44.40..44.90)."
+        },
+        "lon": {
+          "type": "number",
+          "description": "Opciono: zaokružena geografska dužina u regionu Obrenovca (19.80..20.60)."
+        }
+      },
+      "required": ["userId", "lastSeenAt"]
+    }
+  },
+  "firestore": {
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/TrafficReport" },
+      "description": "Prijave patrola, radara i kontrola uživo za vozače u Obrenovcu."
+    },
+    "/reports/{reportId}/votes/{voterId}": {
+      "schema": { "$ref": "#/entities/ReportVote" },
+      "description": "Jedan glas po vozaču po prijavi radi sprečavanja duplog glasanja."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/DriverProfile" },
+      "description": "Privatni podaci i statistika prijavljenog vozača."
+    },
+    "/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Tekstualne poruke uživo koje važe 30 minuta (bez priloga)."
+    },
+    "/presence/{userId}": {
+      "schema": { "$ref": "#/entities/UserPresence" },
+      "description": "Trenutno prisustvo vozača za prikaz broja aktivnih korisnika."
+    }
+  }
+}

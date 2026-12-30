@@ -1,0 +1,83 @@
+<resources>
+    <string name="app_name">Radar Obrenovac</string>
+    <string name="app_tagline">Uživo patrole, radari i kontrole saobraćaja u Obrenovcu</string>
+    <string name="auth_title">Radar Obrenovac</string>
+    <string name="auth_subtitle">Zajednica vozača Obrenovca. Prijavi i prati policijske patrole, radare, presretače i kontrole u realnom vremenu.</string>
+    <string name="auth_feature_live">Prijave uživo sa mape grada i okoline</string>
+    <string name="auth_feature_verify">Potvrdi ili ukloni zastarele patrole jednim dodirom</string>
+    <string name="auth_feature_safety">Brzo obaveštavanje radi bezbednije vožnje</string>
+    <string name="auth_google_button">Prijavi se putem Google naloga</string>
+    <string name="auth_signing_in">Prijavljivanje…</string>
+    <string name="auth_disclaimer">Vozi odgovorno — ne koristi telefon tokom vožnje.</string>
+
+    <string name="nav_map">Mapa</string>
+    <string name="nav_live">Uživo</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_profile">Profil</string>
+
+    <string name="chat_title">Chat vozača</string>
+    <string name="chat_subtitle">Samo tekst • Poruke nestaju posle 30 min</string>
+    <string name="chat_input_placeholder">Napiši poruku vozačima…</string>
+    <string name="chat_empty_title">Nema poruka u poslednjih 30 min</string>
+    <string name="chat_empty_subtitle">Javi kolegama gde je gužva, blokada ili patrola. Poruke se automatski brišu posle 30 minuta.</string>
+
+    <string name="action_report">Prijavi</string>
+    <string name="action_confirm_here">Još je tu</string>
+    <string name="action_mark_cleared">Nema više</string>
+    <string name="action_send_report">Pošalji prijavu</string>
+    <string name="action_update_report">Sačuvaj izmene</string>
+    <string name="action_delete_report">Obriši prijavu</string>
+    <string name="action_edit_report">Izmeni</string>
+    <string name="action_sign_out">Odjavi se</string>
+    <string name="action_retry">Pokušaj ponovo</string>
+    <string name="action_cancel">Otkaži</string>
+    <string name="action_close">Zatvori</string>
+    <string name="action_grant_location">Uključi GPS</string>
+
+    <string name="filter_all">Sve</string>
+    <string name="type_patrol">Patrola</string>
+    <string name="type_radar">Radar</string>
+    <string name="type_control">Kontrola</string>
+    <string name="type_interceptor">Presretač</string>
+    <string name="type_hazard">Zastoj</string>
+
+    <string name="map_header_live">UŽIVO</string>
+    <string name="map_gps_active">GPS aktivan</string>
+    <string name="map_gps_center">Centar Obrenovca</string>
+    <string name="map_report_hint">Dodirni mesto na mapi (do 500 m) da prijaviš baš tu, ili klikni „Prijavi“ za svoju lokaciju.</string>
+    <string name="empty_feed_title">Putevi su trenutno čisti</string>
+    <string name="empty_feed_subtitle">Nema aktivnih prijava u ovoj kategoriji. Ako primetiš patrolu ili radar, javi ostalim vozačima.</string>
+    <string name="my_reports_title">Moje prijave</string>
+    <string name="my_reports_empty">Još nisi poslao nijednu prijavu.</string>
+    <string name="safety_banner">Vozi pažljivo i poštuj ograničenja brzine. Informacije u aplikaciji dele sami vozači i služe isključivo za bezbedniju vožnju.</string>
+    <string name="settings_title">Podešavanja vožnje</string>
+    <string name="setting_keep_screen_on_title">Spreči gašenje ekrana</string>
+    <string name="setting_keep_screen_on_subtitle">Ekran ostaje upaljen dok je aplikacija otvorena</string>
+    <string name="setting_proximity_alerts_title">Upozorenje na 500 m</string>
+    <string name="setting_proximity_alerts_subtitle">Popup za novu prijavu ili ulazak u zonu od 500 m</string>
+    <string name="setting_proximity_sound_title">Zvuk upozorenja</string>
+    <string name="setting_proximity_sound_subtitle">Diskretan zvučni signal kada si do 500 m od prijave</string>
+    <string name="setting_high_accuracy_gps_title">Preciznija GPS lokacija</string>
+    <string name="setting_high_accuracy_gps_subtitle">Veća tačnost na mapi i za 500 m upozorenja (troši malo više baterije)</string>
+    <string name="invite_title">Pozovi prijatelje</string>
+    <string name="invite_subtitle">Što nas je više, mapa je tačnija i korisnija. Podeli aplikaciju kolegama iz Obrenovca!</string>
+    <string name="invite_button">Pošalji pozivnicu</string>
+    <string name="invite_chooser_title">Pošalji pozivnicu preko</string>
+    <string name="invite_share_text">Hajde na Radar Obrenovac — uživo pratimo patrole, radare, kontrole i chat vozača u Obrenovcu! Što nas je više, mapa je bolja:\nhttps://play.google.com/store/apps/details?id=com.radarobrenovac</string>
+    <string name="offline_banner_title">Nema internet konekcije</string>
+    <string name="offline_banner_subtitle">Internet je obavezan da bi mapa, prijave uživo i chat radili.</string>
+    <string name="alert_nearby_new">Nova prijava u blizini</string>
+    <string name="alert_nearby_approaching">U dometu od 500 m</string>
+    <string name="alert_action_ok">U redu</string>
+    <string name="alert_action_show_map">Prikaži</string>
+    <string name="ad_badge_label">Oglas</string>
+    <string name="premium_title">Premium bez reklama</string>
+    <string name="premium_subtitle">Ukloni sve reklame iz aplikacije uz mesečnu pretplatu preko Google Play-a.</string>
+    <string name="premium_active_title">Premium je aktivan</string>
+    <string name="premium_active_subtitle">Sve reklame su isključene. Hvala na podršci!</string>
+    <string name="premium_subscribe_button">Aktiviraj Premium</string>
+    <string name="premium_manage_button">Upravljaj pretplatom</string>
+    <string name="admob_banner_unit_id" translatable="false">ca-app-pub-6633577590398489/2024370282</string>
+    <string name="admob_native_unit_id" translatable="false">ca-app-pub-6633577590398489/7540183160</string>
+    <string name="admob_app_open_unit_id" translatable="false">ca-app-pub-6633577590398489/7498241558</string>
+</resources>

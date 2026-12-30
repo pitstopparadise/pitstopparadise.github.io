@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Obrenovac — Patrole, radari i kontrole uživo</title>
+  <meta name="description" content="Zajednica vozača Obrenovca. Uživo mapa sa patrolama, radarima, kontrolama, presretačima, upozorenjima na 500 m i chatom vozača." />
+  <meta name="theme-color" content="#0B0F17" />
+  <meta property="og:title" content="Radar Obrenovac — Patrole, radari i kontrole uživo" />
+  <meta property="og:description" content="Prati i prijavi patrole, radare, kontrole i zastoje u Obrenovcu u realnom vremenu. Bezbednija vožnja uz zajednicu vozača." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pitstopparadise.github.io/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0F17'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2300D4FF' stroke-width='3' stroke-opacity='0.4'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%2300D4FF' stroke-width='3' stroke-opacity='0.75'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2300D4FF'/%3E%3Ccircle cx='44' cy='21' r='4' fill='%2318D68C'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0B0F17;
+      --surface: #131A26;
+      --elevated: #1A2435;
+      --border: #27364F;
+      --cyan: #00D4FF;
+      --cyan-dim: rgba(0, 212, 255, 0.14);
+      --cyan-glow: rgba(0, 212, 255, 0.35);
+      --emerald: #18D68C;
+      --emerald-dim: rgba(24, 214, 140, 0.14);
+      --amber: #FFB020;
+      --red: #FF4D5E;
+      --blue: #3B82F6;
+      --violet: #A855F7;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --subtle: #64748B;
+      --radius: 20px;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 520px at 80% -10%, rgba(0, 212, 255, 0.12), transparent 60%),
+        radial-gradient(700px 420px at 10% 10%, rgba(24, 214, 140, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 15, 23, 0.82);
+      border-bottom: 1px solid rgba(39, 54, 79, 0.65);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--cyan-dim);
+      border: 1px solid rgba(0, 212, 255, 0.42);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--cyan);
+      color: var(--bg);
+      box-shadow: 0 10px 28px rgba(0, 212, 255, 0.24);
+    }
+    .btn-primary:hover {
+      background: #2BE0FF;
+      box-shadow: 0 12px 32px rgba(0, 212, 255, 0.34);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--elevated);
+      border-color: rgba(0, 212, 255, 0.45);
+    }
+    .btn-nav { padding: 9px 16px; font-size: 0.88rem; border-radius: 12px; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--emerald-dim);
+      border: 1px solid rgba(24, 214, 140, 0.38);
+      color: var(--emerald);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+    h1 {
+      font-size: clamp(2.15rem, 4.6vw, 3.45rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    h1 span { color: var(--cyan); }
+    .hero-lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.88rem;
+      color: var(--subtle);
+    }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Radar Visual */
+    .radar-card {
+      background: linear-gradient(160deg, var(--surface), #0D1420);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .radar-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 340px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(0, 212, 255, 0.08) 0%, rgba(11, 15, 23, 0.92) 72%);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      overflow: hidden;
+    }
+    .radar-ring {
+      position: absolute;
+      inset: 50%;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 212, 255, 0.22);
+      transform: translate(-50%, -50%);
+    }
+    .r1 { width: 32%; height: 32%; }
+    .r2 { width: 64%; height: 64%; }
+    .r3 { width: 92%; height: 92%; }
+    .radar-axis-h, .radar-axis-v {
+      position: absolute;
+      background: rgba(0, 212, 255, 0.12);
+    }
+    .radar-axis-h { left: 0; right: 0; top: 50%; height: 1px; }
+    .radar-axis-v { top: 0; bottom: 0; left: 50%; width: 1px; }
+    .radar-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(0, 212, 255, 0.34), transparent 72deg);
+      animation: sweep 5.5s linear infinite;
+    }
+    @keyframes sweep {
+      to { transform: rotate(360deg); }
+    }
+    .radar-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 3px solid var(--bg);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 18px var(--emerald);
+      z-index: 3;
+    }
+    .blip {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--bg);
+      border: 2px solid var(--bg);
+      z-index: 2;
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.5);
+    }
+    .b-p { background: var(--blue); top: 24%; left: 62%; }
+    .b-r { background: var(--amber); top: 58%; left: 26%; }
+    .b-k { background: var(--red); top: 34%; left: 28%; }
+    .b-i { background: var(--violet); top: 68%; left: 68%; }
+
+    .radar-legend {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .chip i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 42px;
+    }
+    .section-tag {
+      display: inline-block;
+      color: var(--cyan);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .section-head p { color: var(--muted); font-size: 1rem; }
+
+    /* Features */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(0, 212, 255, 0.45);
+      transform: translateY(-2px);
+    }
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--cyan-dim);
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      margin-bottom: 16px;
+    }
+    .icon-box.green {
+      background: var(--emerald-dim);
+      border-color: rgba(24, 214, 140, 0.28);
+      color: var(--emerald);
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .card p { font-size: 0.94rem; color: var(--muted); }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--cyan);
+      color: var(--bg);
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    /* Info panels (Privacy & Support) */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+    }
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 20px;
+    }
+    .privacy-item h4 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .privacy-item p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .cta-box {
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.14), rgba(24, 214, 140, 0.08));
+      border: 1px solid rgba(0, 212, 255, 0.38);
+      border-radius: 26px;
+      padding: 40px 28px;
+      text-align: center;
+    }
+    .cta-box h2 { margin-bottom: 10px; }
+    .cta-box p {
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 24px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 42px;
+      margin-top: 32px;
+      color: var(--subtle);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a:hover { color: var(--cyan); }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .grid-3, .steps { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 40px 0 48px; }
+      section { padding: 44px 0; }
+      .grid-3, .steps, .privacy-grid { grid-template-columns: 1fr; }
+      .panel { padding: 22px; }
+      .hero-actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#00D4FF" stroke-width="1.8" stroke-opacity="0.45"/>
+            <circle cx="12" cy="12" r="5" stroke="#00D4FF" stroke-width="1.8" stroke-opacity="0.8"/>
+            <circle cx="12" cy="12" r="2.2" fill="#00D4FF"/>
+            <circle cx="17" cy="7" r="2" fill="#18D68C"/>
+          </svg>
+        </span>
+        <span>Radar Obrenovac</span>
+      </a>
+      <nav class="nav-links" aria-label="Glavna navigacija">
+        <a href="#funkcije">Funkcije</a>
+        <a href="#kako-radi">Kako radi</a>
+        <a href="#privatnost">Privatnost</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+      <a class="btn btn-primary btn-nav" href="https://play.google.com/store/apps/details?id=com.radarobrenovac" target="_blank" rel="noopener">
+        Google Play
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <span class="pill-dot" aria-hidden="true"></span>
+            Zajednica vozača Obrenovca • Uživo
+          </div>
+          <h1>Patrole, radari i kontrole <span>u realnom vremenu</span></h1>
+          <p class="hero-lead">
+            Radar Obrenovac povezuje vozače u Obrenovcu i okolini. Prati tamnu mapu grada sa automatskim praćenjem lokacije, primaj diskretna upozorenja na 500 m i razmenjuj brze informacije u chatu.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.radarobrenovac" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.6 2.4c-.3.3-.6.8-.6 1.5v16.2c0 .7.3 1.2.6 1.5l.1.1 9.1-9.1v-.2L3.7 2.3l-.1.1zm12.2 12.4-3-3v-.2l3-3 .1.1 3.6 2c1 .6 1 1.5 0 2.1l-3.6 2h-.1zm-.1.1-3-3L4.4 21.1c.4.3 1 .3 1.7-.1l9.6-6.1zm0-5.8L6.1 3C5.4 2.6 4.8 2.6 4.4 2.9l8.3 8.3 3-3z"/>
+              </svg>
+              Preuzmi na Google Play
+            </a>
+            <a class="btn btn-secondary" href="#funkcije">Pogledaj funkcije</a>
+          </div>
+          <div class="hero-meta">
+            <span>✓ Besplatno preuzimanje</span>
+            <span>✓ Noćni režim mape</span>
+            <span>✓ Bezbedna prijava Google nalogom</span>
+          </div>
+        </div>
+
+        <div class="radar-card" aria-label="Prikaz radara Obrenovca">
+          <div class="radar-screen">
+            <div class="radar-axis-h"></div>
+            <div class="radar-axis-v"></div>
+            <div class="radar-ring r1"></div>
+            <div class="radar-ring r2"></div>
+            <div class="radar-ring r3"></div>
+            <div class="radar-sweep"></div>
+            <div class="radar-center" title="Tvoja lokacija"></div>
+            <div class="blip b-p" title="Patrola">P</div>
+            <div class="blip b-r" title="Radar">R</div>
+            <div class="blip b-k" title="Kontrola">K</div>
+            <div class="blip b-i" title="Presretač">!</div>
+          </div>
+          <div class="radar-legend">
+            <span class="chip"><i style="background: var(--blue)"></i>Patrola</span>
+            <span class="chip"><i style="background: var(--amber)"></i>Radar</span>
+            <span class="chip"><i style="background: var(--red)"></i>Kontrola</span>
+            <span class="chip"><i style="background: var(--violet)"></i>Presretač</span>
+            <span class="chip"><i style="background: var(--emerald)"></i>Tvoj GPS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="funkcije">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Funkcije</span>
+          <h2>Napravljeno za vozače Obrenovca</h2>
+          <p>Pregledan noćni interfejs, brze prijave i pametna upozorenja bez suvišnih opcija koje ometaju vožnju.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            </div>
+            <h3>Uživo mapa sa praćenjem</h3>
+            <p>Tamna mapa grada sa jasnim ulicama automatski te prati tokom vožnje. Pomeri mapu prstom kad želiš da je istražiš, a jednim dodirom se vrati na svoju lokaciju.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h3>Upozorenje na 500 m</h3>
+            <p>Kada se približiš aktivnoj patroli ili radaru u krugu od 500 m (ili stigne nova prijava blizu tebe), dobijaš kratko obaveštenje i diskretan zvučni signal.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>Brza provera prijava</h3>
+            <p>Jednim dodirom potvrdi „Još je tu“ ili označi „Nema više“. Zastarele prijave automatski nestaju posle 2 sata da bi mapa uvek bila čista i tačna.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Chat vozača (30 min)</h3>
+            <p>Kratke tekstualne poruke za gužve, zastoje, radove i dešavanja na putu. Poruke automatski nestaju posle 30 minuta.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Anonimno prisustvo</h3>
+            <p>Vidiš broj aktivnih vozača i diskretne tačkice na mapi — bez ikakvog imena, slike ili ličnih podataka drugih korisnika.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h3>Premium bez reklama</h3>
+            <p>Aplikacija je besplatna uz diskretne reklame. Za vozače koji žele iskustvo bez reklama dostupna je opciona mesečna Premium pretplata preko Google Play-a.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="kako-radi">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Kako radi</span>
+          <h2>Jednostavno u 3 koraka</h2>
+        </div>
+        <div class="steps">
+          <div class="card">
+            <span class="step-num">1</span>
+            <h3>Prijavi se za sekundu</h3>
+            <p>Sigurna prijava putem Google naloga — bez pamćenja novih lozinki i bez dugih registracija.</p>
+          </div>
+          <div class="card">
+            <span class="step-num">2</span>
+            <h3>Prati ili prijavi</h3>
+            <p>Otvori mapu, dozvoli GPS i dodirni mesto do 500 m oko sebe ili pritisni „Prijavi“ za trenutnu lokaciju.</p>
+          </div>
+          <div class="card">
+            <span class="step-num">3</span>
+            <h3>Vozi pažljivo</h3>
+            <p>Aplikacija služi za bolju informisanost i bezbedniju vožnju. Uvek poštuj saobraćajne propise i ograničenja brzine.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privatnost">
+      <div class="container">
+        <div class="panel">
+          <span class="section-tag">Privatnost i bezbednost</span>
+          <h2>Sažetak politike privatnosti</h2>
+          <p style="color: var(--muted); max-width: 720px;">
+            Poštujemo privatnost vozača i prikupljamo samo podatke neophodne da bi mapa, prijave uživo i chat funkcionisali pouzdano.
+          </p>
+          <div class="privacy-grid">
+            <div class="privacy-item">
+              <h4>Google prijava</h4>
+              <p>Koristi se preko Google Firebase Authentication sistema radi zaštite od lažnih prijava i upravljanja tvojim objavama.</p>
+            </div>
+            <div class="privacy-item">
+              <h4>Lokacija samo dok je aplikacija otvorena</h4>
+              <p>GPS se koristi isključivo u prednjem planu (foreground) za prikaz udaljenosti, praćenje na mapi i upozorenja na 500 m.</p>
+            </div>
+            <div class="privacy-item">
+              <h4>Automatsko brisanje sadržaja</h4>
+              <p>Aktivne prijave se prikazuju poslednja 2 sata, a poruke u chatu poslednjih 30 minuta. Prisustvo drugih vozača je potpuno anonimno.</p>
+            </div>
+            <div class="privacy-item">
+              <h4>Reklame i pretplate</h4>
+              <p>Za prikaz oglasa koristimo Google AdMob, a za opcionu Premium pretplatu bez reklama Google Play Billing. Detaljna verzija dostupna je na stranici <a href="privacy.html" style="color: var(--cyan); text-decoration: underline;">Politika privatnosti</a>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontakt">
+      <div class="container">
+        <div class="cta-box">
+          <h2>Pridruži se zajednici vozača Obrenovca</h2>
+          <p>Što nas je više na mapi, informacije su brže i tačnije. Imaš predlog, pitanje ili želiš da prijaviš problem?</p>
+          <div class="hero-actions" style="justify-content: center; margin-bottom: 0;">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.radarobrenovac" target="_blank" rel="noopener">
+              Otvori na Google Play
+            </a>
+            <a class="btn btn-secondary" href="mailto:pitstopparadise@gmail.com">
+              pitstopparadise@gmail.com
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© <span id="year">2026</span> PitStop Paradise • Radar Obrenovac</div>
+      <div class="footer-links">
+        <a href="privacy.html">Politika privatnosti</a>
+        <a href="app-ads.txt">app-ads.txt</a>
+        <a href="mailto:pitstopparadise@gmail.com">Podrška</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
